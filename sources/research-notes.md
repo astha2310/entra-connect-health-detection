@@ -100,13 +100,13 @@ Microsoft declined to provide further technical details about the breach. [2]
 
 ## 9. MITRE ATT&CK mapping
 
-Based on the public facts, the attacker used these ATT&CK techniques. Only the ones defensible from the known facts are included here; two techniques that Source 6 included but that are not justified by public evidence are excluded and noted at the end.
+Based on the public facts, the attacker used these ATT&CK techniques. Only the ones defensible from the known facts are included here; two techniques that Source 3 included but that are not justified by public evidence are excluded and noted at the end.
 
-- T1190 Exploit Public-Facing Application (Initial Access). The attacker reached and abused a publicly accessible cloud API endpoint. [6]
-- T1087.004 Account Discovery: Cloud Account (Discovery). The attacker enumerated tenant-level accounts and admin contact emails. [6, matches breach facts]
-- T1619 Cloud Storage Object Discovery (Discovery). The attacker enumerated tenant metadata objects returned by the API. [6]
-- T1567 Exfiltration Over Web Service (Exfiltration). Data was exfiltrated through the same web-service API used to read it. [6]
-- T1598.003 Phishing for Information (Reconnaissance). The exposed data enables future spearphishing campaigns against the identified admins. Mapped here because downstream phishing is the stated risk, not because phishing has been observed. [6, forward-looking]
+- T1190 Exploit Public-Facing Application (Initial Access). The attacker reached and abused a publicly accessible cloud API endpoint. [3]
+- T1087.004 Account Discovery: Cloud Account (Discovery). The attacker enumerated tenant-level accounts and admin contact emails. [3, matches breach facts]
+- T1619 Cloud Storage Object Discovery (Discovery). The attacker enumerated tenant metadata objects returned by the API. [3]
+- T1567 Exfiltration Over Web Service (Exfiltration). Data was exfiltrated through the same web-service API used to read it. [3]
+- T1598.003 Phishing for Information (Reconnaissance). The exposed data enables future spearphishing campaigns against the identified admins. Mapped here because downstream phishing is the stated risk, not because phishing has been observed. [3, forward-looking]
 
 Excluded with reason:
 - T1552.004 Unsecured Credentials: Private Keys. Source 3 listed this, but Microsoft stated no valid cryptographic keys were exposed. The one certificate returned was expired and from a service decommissioned in late 2024. [2]
