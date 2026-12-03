@@ -14,12 +14,14 @@
 
 | Date | Event | Source |
 |------|-------|--------|
-| 2026-07-23 | Vulnerable API version deployed to production | [source #] |
-| 2026-11-09 | Microsoft discovered the flaw | [source #] |
-| 2026-11-19 | Server-side fix deployed | [source #] |
-| 2026-11-22 | Public disclosure | [source #] |
+| 2026-07-23 | Vulnerable code was introduced into the Entra Connect Health API | [2] |
+| 2026-11-09 | Microsoft discovered the vulnerability | [2] |
+| 2026-11-19 | Microsoft deployed a server-side fix and began reviewing telemetry for unauthorized API calls | [2] |
+| 2026-11-20 | Microsoft completed its investigation and began notifying affected organizations through Azure Service Health | [2] |
+| 2026-11-21 | BleepingComputer published the first public report after a Microsoft spokesperson confirmed the breach | [2] |
 
-Exposure window: [calculate days between July 23 and Nov 19]
+Days undetected (July 23 to November 9): 109 days
+Total exposure window (July 23 to November 19 fix): 119 days
 
 ## 3. The vulnerability
 
