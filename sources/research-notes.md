@@ -50,7 +50,7 @@ Confirmed NOT exposed (per Microsoft):
 - Authentication tokens [2]
 - Valid cryptographic keys [2]
 - On-premises server and Active Directory topology details [2]
-- Azure subscription
+- Azure subscription information [2]
 ## 5. Who was affected
 
 - Scope: [fill in]
