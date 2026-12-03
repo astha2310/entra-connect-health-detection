@@ -1,0 +1,72 @@
+// =====================================================================
+// Rule: New-country sign-in for admin accounts
+// =====================================================================
+// Author: Astha Patel
+// Repo: https://github.com/astha2310/entra-connect-health-detection
+//
+// Context:
+// On November 20, 2026, Microsoft disclosed that attackers had
+// exploited an Entra Connect Health API vulnerability for 109 days,
+// gaining read-only access to tenant metadata including administrator
+// email addresses. The direct exposure is contained, but the leaked
+// admin emails now serve as a targeting list for follow-on account
+// takeover attempts.
+//
+// What this rule detects:
+// Any sign-in to a privileged admin account from a country that
+// account has not signed in from in the past 90 days.
+//
+// MITRE ATT&CK:
+// T1078 Valid Accounts
+//
+// Data source:
+// SigninLogs (Microsoft Entra ID)
+//
+// Tuning guidance:
+// 1. Replace the AdminAccounts list below with your organization's
+//    actual privileged account UPNs.
+// 2. Extend the lookback (90d) if your admins travel irregularly.
+// 3. Consider adding an allowlist of expected travel countries.
+//
+// Expected false positives:
+// - Admins traveling for conferences or vacation.
+// - VPN endpoints that geolocate to a country other than the user's
+//   actual location.
+// Mitigation: pair this rule with Rule 02 (impossible travel) and
+// require analyst triage before auto-response.
+// =====================================================================
+
+// Replace these UPNs with your organization's privileged admin accounts.
+let AdminAccounts = dynamic([
+    "admin@yourcompany.com",
+    "security.admin@yourcompany.com",
+    "global.admin@yourcompany.com"
+]);
+
+// Build a baseline of countries each admin has used in the last 90 days.
+let KnownCountriesPerAdmin =
+    SigninLogs
+    | where TimeGenerated between (ago(90d) .. ago(1d))
+    | where UserPrincipalName in (AdminAccounts)
+    | where ResultType == 0  // successful sign-ins only
+    | extend Country = tostring(LocationDetails.countryOrRegion)
+    | distinct UserPrincipalName, Country;
+
+// Find sign-ins in the last day from a country not in that baseline.
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where UserPrincipalName in (AdminAccounts)
+| extend Country = tostring(LocationDetails.countryOrRegion)
+| extend City = tostring(LocationDetails.city)
+| join kind=leftanti KnownCountriesPerAdmin on UserPrincipalName, Country
+| project
+    TimeGenerated,
+    UserPrincipalName,
+    Country,
+    City,
+    IPAddress,
+    AppDisplayName,
+    ResultType,
+    ResultDescription,
+    UserAgent
+| order by TimeGenerated desc
