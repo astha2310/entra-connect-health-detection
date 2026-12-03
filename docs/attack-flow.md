@@ -67,4 +67,3 @@ The public facts point to two places customers can still look for downstream sig
 - **Entra audit and sign-in logs**: look for sign-in anomalies for the specific admin accounts whose emails were in the exposed dataset.
 - **Mail security telemetry**: look for targeted phishing addressed to those admin accounts, especially messages impersonating Microsoft support or internal IT.
 
-These hunt directions become the basis for the detection rules in Phase 3.
