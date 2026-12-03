@@ -120,6 +120,24 @@ Compliance frameworks potentially implicated (per Source 3):
 - NIST SP 800-53 Rev. 5 controls SI-10, AC-3, AU-6 (input validation, access enforcement, audit log review) [3]
 - CISA Zero Trust Maturity Model 2.0 (API authorization and continuous monitoring in the Application pillar) [3]
 
+## 10. Official Microsoft artifact: ConnectHealth PowerShell scripts
+
+Microsoft published a set of PowerShell scripts at aka.ms/ConnectHealth/scripts, living in the AzureAD/EntraIDGovernance GitHub repo. Admins can run these scripts to view the categories of tenant metadata their Connect Health service holds. The scripts show current configuration values, not the data actually accessed during the breach, but they reveal what kinds of data the vulnerable API could return. [4]
+
+Scripts in the repo and what they imply about the API endpoints in scope:
+
+| Script | What it reveals about the API |
+|---|---|
+| GetTenant.ps1 | Tenant identifiers and display names |
+| GetServices.ps1 and GetService.ps1 | Registered monitored services (Entra Connect Sync, AD FS, AD DS) |
+| GetServiceMembers.ps1 | Per-service server members and sync state |
+| GetServiceMonitoringConfigurations.ps1 | Monitoring configuration and alert rules |
+| GetForestSummary.ps1 | Active Directory forest summary |
+| GetReplicationSummary.ps1 | Directory replication status and timestamps |
+| GetTenantPksCertificateDetails.ps1 | Tenant certificate details (likely the endpoint that returned the expired decommissioned-service certificate referenced in the breach disclosure) |
+
+The `GetTenantPksCertificateDetails.ps1` script is particularly notable. Microsoft's breach notification confirmed that an expired certificate from a service
+
 ## Sources
 
 1. Microsoft's own notification email to affected admins, November 20, 2026. Not published publicly by Microsoft; shared on Reddit and reproduced in Source 2.
@@ -127,3 +145,5 @@ Compliance frameworks potentially implicated (per Source 3):
 2. BleepingComputer. "Microsoft Entra Connect Health flaw exploited to steal tenant data." November 21, 2026. https://www.bleepingcomputer.com/news/security/microsoft-entra-connect-health-flaw-exploited-to-steal-tenant-data/ Accessed 2026-12-03.
 
 3. Aviatrix Threat Research Center. "Microsoft Entra Connect Health Flaw Exploited to Steal Tenant Data." November 21, 2026. https://aviatrix.ai/threat-research-center/microsoft-entra-connect-health-flaw-exploited-to-steal-tenant-data/ Accessed 2026-12-03. Note: vendor blog; technical claims pulled selectively.
+
+4. Microsoft AzureAD GitHub repository. "EntraIDGovernance / ConnectHealth" PowerShell scripts published at aka.ms/ConnectHealth/scripts. https://github.com/AzureAD/EntraIDGovernance/tree/main/ConnectHealth Accessed 2026-12-03.
