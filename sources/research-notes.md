@@ -136,7 +136,7 @@ Scripts in the repo and what they imply about the API endpoints in scope:
 | GetReplicationSummary.ps1 | Directory replication status and timestamps |
 | GetTenantPksCertificateDetails.ps1 | Tenant certificate details (likely the endpoint that returned the expired decommissioned-service certificate referenced in the breach disclosure) |
 
-The `GetTenantPksCertificateDetails.ps1` script is particularly notable. Microsoft's breach notification confirmed that an expired certificate from a service
+The GetTenantPksCertificateDetails.ps1 script is particularly notable. Microsoft's breach notification confirmed that an expired certificate from a service decommissioned in late 2024 was returned by the API. This script's existence as a published tool indicates the certificate-detail endpoint was part of the public API surface. [2, 4]
 
 ## Sources
 
