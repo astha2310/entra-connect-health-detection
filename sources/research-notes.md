@@ -53,9 +53,10 @@ Confirmed NOT exposed (per Microsoft):
 - Azure subscription information [2]
 ## 5. Who was affected
 
-- Scope: [fill in]
-- Customer types: [fill in]
-- Notification method Microsoft used: [fill in]
+- Scope: Microsoft has not publicly disclosed how many organizations were impacted. More than a dozen administrators reported receiving the notification on Reddit, but the true total is unknown. [2]
+- Customer types: Direct Microsoft Entra customers that use Connect Health, and Managed Service Providers (MSPs) that use Connect Health to monitor identity infrastructure on behalf of their own customers. [2]
+- Notification method Microsoft used: Azure Service Health security advisory, delivered to tenant administrators. Some MSPs received notifications for multiple customer tenants, with emails arriving hours apart. [2]
+- Pattern worth noting: The MSP notification pattern (one MSP receiving many separate notifications for different customer tenants) suggests either that MSPs were a disproportionate share of affected organizations, or that attackers were enumerating broadly rather than targeting one organization at a time. [2, interpretation]
 
 ## 6. Attacker profile
 
