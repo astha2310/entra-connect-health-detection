@@ -67,7 +67,16 @@ Confirmed NOT exposed (per Microsoft):
 ## 7. Downstream risk
 
 Why this matters even though no passwords leaked:
-- [fill in]
+
+- Targeted phishing against admins. The exposed admin and technical contact emails, paired with tenant display names and license tiers, give attackers a precise targeting list. A phishing email can now name the admin personally, name their company, and reference the exact Microsoft services they pay for. That level of personalization bypasses the "this looks generic" instinct that stops most phishing. [2, interpretation]
+
+- MSP cascade risk. MSPs that manage many customer tenants received notifications for multiple tenants. If an attacker compromises one MSP admin account, they can pivot into every customer tenant that MSP manages. [2, interpretation]
+
+- Microsoft's own guidance confirms this risk. Microsoft advised affected organizations to "alert their security teams to potential targeted phishing and social-engineering attacks that could target the exposed administrator email addresses and tenant information" and to "ensure privileged accounts use phishing-resistant multifactor authentication." [2]
+
+- Microsoft's exact words on what did happen: "On 20 November 2026, we concluded our investigation and determined that unauthorized read-only access to tenant-level metadata associated with your organization had occurred. We did not identify any unauthorized configuration changes." [2]
+
+- The quiet-fix angle. Microsoft did not publish an MSRC advisory or CVE for this flaw. Only the notified tenants know. Every other organization (including other Connect Health customers that may have been affected but not flagged) has no public record to investigate against. This limits industry-wide hunting and detection work. [2, interpretation]
 
 ## 8. Microsoft's remediation
 
