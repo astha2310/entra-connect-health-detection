@@ -110,7 +110,7 @@ Based on the public facts, the attacker used these ATT&CK techniques. Only the o
 
 Excluded with reason:
 - T1552.004 Unsecured Credentials: Private Keys. Source 3 listed this, but Microsoft stated no valid cryptographic keys were exposed. The one certificate returned was expired and from a service decommissioned in late 2024. [2]
-- T1078.004 Valid Accounts: Cloud Accounts. Source 6 listed this, but no credentials, tokens, or valid accounts were used by the attacker per Microsoft's statement. [2]
+- T1078.004 Valid Accounts: Cloud Accounts. Source 3 listed this, but no credentials, tokens, or valid accounts were used by the attacker per Microsoft's statement. [2]
 
 Compliance frameworks potentially implicated (per Source 3):
 - GDPR Articles 33 and 34 (admin emails are personal data; EU organizations that received the Microsoft notice may be on a 72-hour reporting clock) [3]
