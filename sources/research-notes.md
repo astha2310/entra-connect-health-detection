@@ -4,7 +4,6 @@
 
 ## 1. What is Entra Connect Health
 
-## 1. What is Entra Connect Health
 
 - Service purpose: A cloud-based monitoring service that lets administrators monitor the health, performance, and alerts of their on-premises identity infrastructure through the Microsoft Entra admin center. [2]
 - Who uses it: Organizations that run hybrid identity, meaning they have on-premises servers (Active Directory, AD FS, Entra Connect Sync) that sync with Microsoft's cloud. Both direct customers and MSPs managing tenants on behalf of other companies. [2]
