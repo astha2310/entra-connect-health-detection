@@ -99,5 +99,6 @@ Microsoft's public statement to BleepingComputer:
 Microsoft declined to provide further technical details about the breach. [2]
 ## Sources
 
-1. [Source title] - [URL] - [Date accessed]
-2. ...
+1. Microsoft's own notification email to affected admins, November 20, 2026. Not published publicly by Microsoft; shared on Reddit and reproduced in Source 2.
+
+2. BleepingComputer. "Microsoft Entra Connect Health flaw exploited to steal tenant data." November 21, 2026. https://www.bleepingcomputer.com/news/security/microsoft-entra-connect-health-flaw-exploited-to-steal-tenant-data/ Accessed 2026-12-03.
