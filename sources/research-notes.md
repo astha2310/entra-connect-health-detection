@@ -60,10 +60,10 @@ Confirmed NOT exposed (per Microsoft):
 
 ## 6. Attacker profile
 
-- Attribution: [fill in or "unknown"]
-- Motivation (if stated): [fill in]
-- Observed post-exploit activity: [fill in]
-
+- Attribution: Unknown. Microsoft has not disclosed who exploited the vulnerability. [2]
+- Motivation (if stated): Not stated by Microsoft. Based on the data exposed (admin emails, tenant metadata, license tiers), the likely motivation is reconnaissance for follow-on targeted phishing and social engineering, not immediate destructive action. [2, interpretation]
+- Observed post-exploit activity: Microsoft stated: "We did not identify any unauthorized configuration changes." This means the attackers only read data; they did not alter settings or create accounts. [2]
+- When attacks began: Microsoft has not disclosed when attackers first found and started exploiting the flaw. The flaw existed from July 23 to November 19, so attacks could have started any time in that 119-day window. [2]
 ## 7. Downstream risk
 
 Why this matters even though no passwords leaked:
