@@ -25,10 +25,11 @@ Total exposure window (July 23 to November 19 fix): 119 days
 
 ## 3. The vulnerability
 
-- Vulnerable component: [fill in]
-- Type of flaw: [fill in, e.g. broken access control, auth bypass]
-- API behavior that was abusable: [fill in]
-- How Microsoft detected it: [fill in if stated]
+- Vulnerable component: The Microsoft Entra Connect Health API (the cloud-side API, not the agent installed on customer servers). [2]
+- Type of flaw: Not specified publicly by Microsoft. BleepingComputer describes it only as "a vulnerability in the Entra Connect Health API" that allowed unauthorized parties to read tenant metadata. [2]
+- API behavior that was abusable: The API returned tenant-level metadata to unauthorized callers. Microsoft has not published the specific endpoint or the authentication logic that failed. [2]
+- How Microsoft detected it: Not disclosed publicly. Microsoft only states that the vulnerability was discovered on November 9, 2026. [2]
+- CVE assigned: None. Microsoft has not published an MSRC advisory or CVE for this flaw as of early December 2026. [2]
 
 ## 4. What was accessed
 
