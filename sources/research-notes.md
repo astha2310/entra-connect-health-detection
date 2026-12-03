@@ -80,10 +80,23 @@ Why this matters even though no passwords leaked:
 
 ## 8. Microsoft's remediation
 
-- Server-side fix: [fill in what they changed]
-- Customer-side actions recommended: [fill in]
-- Compensating controls suggested: [fill in]
+Server-side fix (what Microsoft did):
+- Deployed a server-side fix on November 19, 2026, to prevent further exploitation. [2]
+- Reviewed available telemetry to identify unauthorized API calls affecting customers. [2]
+- Completed the investigation on November 20 and began notifying affected organizations through Azure Service Health. [2]
+- Published a PowerShell script at aka.ms/ConnectHealth/scripts that lets admins view the types of tenant metadata that could have been exposed. The script shows current configuration values, not the data actually accessed during the breach. [2]
 
+Customer-side actions recommended by Microsoft:
+- No software updates or other customer remediation are required to address the vulnerability itself. The fix is entirely server-side. [2]
+- Alert security teams to potential targeted phishing and social-engineering attacks that could use the exposed administrator email addresses and tenant information. [2]
+- Ensure privileged accounts use phishing-resistant multifactor authentication. [2]
+- Review Connect Health configurations. [2]
+- Examine Microsoft Entra audit and sign-in logs for suspicious activity. [2]
+
+Microsoft's public statement to BleepingComputer:
+"We identified and addressed a security issue affecting Microsoft Entra Connect Health that could have resulted in unauthorized access to tenant-level contact and configuration metadata. We deployed a fix on November 19, 2026, and have notified impacted customers through Azure Service Health, providing guidance and support." [2]
+
+Microsoft declined to provide further technical details about the breach. [2]
 ## Sources
 
 1. [Source title] - [URL] - [Date accessed]
