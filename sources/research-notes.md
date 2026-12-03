@@ -34,11 +34,23 @@ Total exposure window (July 23 to November 19 fix): 119 days
 ## 4. What was accessed
 
 Confirmed exposed:
-- [fill in each item]
+- Email addresses of tenant technical contacts and administrator accounts [2]
+- Tenant IDs [2]
+- Tenant display names [2]
+- Initial domain names [2]
+- Country codes and regional information [2]
+- Microsoft Entra license tiers [2]
+- Directory synchronization status (whether sync was enabled and the last sync timestamp) [2]
+- Connect Health onboarding status [2]
+- An expired certificate previously used to register Connect Health agents with a Microsoft internal service that was decommissioned in late 2024. The certificate was no longer in use but remained in Connect Health storage and was still returned by the API. [2]
 
 Confirmed NOT exposed (per Microsoft):
-- [fill in each item]
-
+- User passwords [2]
+- Password hashes [2]
+- Authentication tokens [2]
+- Valid cryptographic keys [2]
+- On-premises server and Active Directory topology details [2]
+- Azure subscription
 ## 5. Who was affected
 
 - Scope: [fill in]
