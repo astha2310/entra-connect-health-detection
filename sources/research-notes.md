@@ -97,8 +97,33 @@ Microsoft's public statement to BleepingComputer:
 "We identified and addressed a security issue affecting Microsoft Entra Connect Health that could have resulted in unauthorized access to tenant-level contact and configuration metadata. We deployed a fix on November 19, 2026, and have notified impacted customers through Azure Service Health, providing guidance and support." [2]
 
 Microsoft declined to provide further technical details about the breach. [2]
+
+## 9. MITRE ATT&CK mapping
+
+Based on the public facts, the attacker used these ATT&CK techniques. Only the ones defensible from the known facts are included here; two techniques that Source 6 included but that are not justified by public evidence are excluded and noted at the end.
+
+- T1190 Exploit Public-Facing Application (Initial Access). The attacker reached and abused a publicly accessible cloud API endpoint. [6]
+- T1087.004 Account Discovery: Cloud Account (Discovery). The attacker enumerated tenant-level accounts and admin contact emails. [6, matches breach facts]
+- T1619 Cloud Storage Object Discovery (Discovery). The attacker enumerated tenant metadata objects returned by the API. [6]
+- T1567 Exfiltration Over Web Service (Exfiltration). Data was exfiltrated through the same web-service API used to read it. [6]
+- T1598.003 Phishing for Information (Reconnaissance). The exposed data enables future spearphishing campaigns against the identified admins. Mapped here because downstream phishing is the stated risk, not because phishing has been observed. [6, forward-looking]
+
+Excluded with reason:
+- T1552.004 Unsecured Credentials: Private Keys. Source 3 listed this, but Microsoft stated no valid cryptographic keys were exposed. The one certificate returned was expired and from a service decommissioned in late 2024. [2]
+- T1078.004 Valid Accounts: Cloud Accounts. Source 6 listed this, but no credentials, tokens, or valid accounts were used by the attacker per Microsoft's statement. [2]
+
+Compliance frameworks potentially implicated (per Source 3):
+- GDPR Articles 33 and 34 (admin emails are personal data; EU organizations that received the Microsoft notice may be on a 72-hour reporting clock) [3]
+- NIS2 Directive Articles 21(2)(b) and 23 (incident handling and significant incident reporting) [3]
+- DORA Articles 9, 17, 19 (third-party ICT incident management for financial entities) [3]
+- PCI DSS 4.0 Requirements 6.3 and 10.7 (vulnerability management and detection of control failures) [3]
+- NIST SP 800-53 Rev. 5 controls SI-10, AC-3, AU-6 (input validation, access enforcement, audit log review) [3]
+- CISA Zero Trust Maturity Model 2.0 (API authorization and continuous monitoring in the Application pillar) [3]
+
 ## Sources
 
 1. Microsoft's own notification email to affected admins, November 20, 2026. Not published publicly by Microsoft; shared on Reddit and reproduced in Source 2.
 
 2. BleepingComputer. "Microsoft Entra Connect Health flaw exploited to steal tenant data." November 21, 2026. https://www.bleepingcomputer.com/news/security/microsoft-entra-connect-health-flaw-exploited-to-steal-tenant-data/ Accessed 2026-12-03.
+
+3. Aviatrix Threat Research Center. "Microsoft Entra Connect Health Flaw Exploited to Steal Tenant Data." November 21, 2026. https://aviatrix.ai/threat-research-center/microsoft-entra-connect-health-flaw-exploited-to-steal-tenant-data/ Accessed 2026-12-03. Note: vendor blog; technical claims pulled selectively.
