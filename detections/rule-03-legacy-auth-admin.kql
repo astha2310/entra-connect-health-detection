@@ -1,0 +1,93 @@
+// =====================================================================
+// Rule: Legacy authentication attempts on admin accounts
+// =====================================================================
+// Author: Astha Patel
+// Repo: https://github.com/astha2310/entra-connect-health-detection
+//
+// Context:
+// Following the Nov 2026 Microsoft Entra Connect Health breach,
+// admin email addresses were exposed. Legacy authentication
+// protocols (SMTP AUTH, POP3, IMAP, basic auth, Exchange Web
+// Services, etc.) do not enforce MFA. They are the preferred
+// vector for post-breach credential stuffing and password spray
+// attacks against known email addresses.
+//
+// Microsoft disabled basic auth for Exchange Online in late 2022,
+// but some protocols still allow legacy auth, and tenants with
+// legacy policies can still receive attempts. ANY legacy auth
+// attempt (success OR failure) on a privileged admin is suspicious
+// and warrants immediate investigation.
+//
+// What this rule detects:
+// Any sign-in attempt to a privileged admin account using a legacy
+// authentication client, regardless of success or failure.
+//
+// MITRE ATT&CK:
+// T1110 Brute Force
+// T1078.004 Valid Accounts: Cloud Accounts
+//
+// Data source:
+// SigninLogs (Microsoft Entra ID)
+//
+// Tuning guidance:
+// 1. Replace the AdminAccounts list with your real admin UPNs.
+// 2. If your org uses a legitimate application that calls EWS or
+//    PowerShell with an admin service account, exclude that service
+//    account by UPN.
+// 3. Consider raising severity to High on successful legacy auth
+//    and Medium on failed, since any success means MFA was bypassed.
+//
+// Expected false positives:
+// - Automation accounts using Exchange Online PowerShell with
+//   modern app-only authentication. Review ClientAppUsed carefully.
+// - Legitimate third-party backup or migration tools that still
+//   use legacy protocols.
+// Mitigation: maintain an allowlist of known service-account UPNs
+// and exclude them explicitly.
+// =====================================================================
+
+let AdminAccounts = dynamic([
+    "admin@yourcompany.com",
+    "security.admin@yourcompany.com",
+    "global.admin@yourcompany.com"
+]);
+
+let LegacyAuthProtocols = dynamic([
+    "Other clients",
+    "Other clients; Older Office clients",
+    "Authenticated SMTP",
+    "AutoDiscover",
+    "Exchange Online PowerShell",
+    "Exchange Web Services",
+    "IMAP4",
+    "MAPI Over HTTP",
+    "Offline Address Book",
+    "POP3",
+    "Reporting Web Services"
+]);
+
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where UserPrincipalName in (AdminAccounts)
+| where ClientAppUsed in (LegacyAuthProtocols)
+| extend Country = tostring(LocationDetails.countryOrRegion)
+| extend City = tostring(LocationDetails.city)
+| extend SignInResult = case(
+    ResultType == 0, "Success",
+    ResultType == 50126, "Invalid credentials",
+    ResultType == 50053, "Account locked",
+    ResultType == 50074, "MFA required but not satisfied",
+    strcat("Failure (", tostring(ResultType), ")")
+)
+| project
+    TimeGenerated,
+    UserPrincipalName,
+    ClientAppUsed,
+    SignInResult,
+    ResultDescription,
+    Country,
+    City,
+    IPAddress,
+    UserAgent,
+    AppDisplayName
+| order by TimeGenerated desc
