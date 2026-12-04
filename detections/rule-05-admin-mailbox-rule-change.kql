@@ -1,0 +1,87 @@
+// =====================================================================
+// Rule: Mailbox rule or forwarding change on admin accounts
+// =====================================================================
+// Author: Astha Patel
+// Repo: https://github.com/astha2310/entra-connect-health-detection
+//
+// Context:
+// Following the Nov 2026 Microsoft Entra Connect Health breach,
+// admin email addresses were exposed. If an attacker successfully
+// phishes or spray-attacks their way into an admin account, the
+// most common next actions are:
+//   1. Set up an auto-forward to an external attacker-controlled
+//      address to maintain visibility into admin mail.
+//   2. Create an inbox rule that moves or deletes incoming security
+//      alerts, hiding Microsoft's own warnings from the real admin.
+//
+// Both actions are high-fidelity indicators of account takeover and
+// warrant immediate response.
+//
+// What this rule detects:
+// Creation or modification of inbox rules, mailbox forwarding
+// settings, or transport rules affecting a privileged admin
+// account in the last 24 hours.
+//
+// MITRE ATT&CK:
+// T1137.005 Office Application Startup: Outlook Rules
+// T1114.003 Email Collection: Email Forwarding Rule
+// T1564.008 Hide Artifacts: Email Hiding Rules
+//
+// Data source:
+// OfficeActivity (Microsoft 365 Unified Audit Log)
+// Note: requires that Exchange audit logging is enabled in the
+// tenant.
+//
+// Tuning guidance:
+// 1. Replace AdminAccounts with your real admin UPNs.
+// 2. If your org legitimately uses mailbox automation, create an
+//    allowlist of expected ClientIP ranges or approved admin
+//    service accounts and exclude those.
+//
+// Expected false positives:
+// - Admin deliberately setting up a vacation-reply forward.
+// - Legitimate helpdesk admins creating shared-mailbox rules.
+// Mitigation: alert first, auto-close after analyst verification
+// that the change was business-approved.
+// =====================================================================
+
+let AdminAccounts = dynamic([
+    "admin@yourcompany.com",
+    "security.admin@yourcompany.com",
+    "global.admin@yourcompany.com"
+]);
+
+let SuspiciousOperations = dynamic([
+    "New-InboxRule",
+    "Set-InboxRule",
+    "Enable-InboxRule",
+    "Disable-InboxRule",
+    "Set-Mailbox",
+    "Set-MailboxJunkEmailConfiguration",
+    "New-TransportRule",
+    "Set-TransportRule"
+]);
+
+OfficeActivity
+| where TimeGenerated > ago(1d)
+| where Operation in (SuspiciousOperations)
+| where UserId in (AdminAccounts)
+    or tolower(UserId) in (AdminAccounts)
+| extend Parameters_str = tostring(Parameters)
+| extend ForwardingAddressPresent = Parameters_str has "ForwardingAddress"
+    or Parameters_str has "ForwardingSmtpAddress"
+    or Parameters_str has "ForwardTo"
+    or Parameters_str has "RedirectTo"
+| extend DeletionRulePresent = Parameters_str has "DeleteMessage"
+    or Parameters_str has "MoveToFolder"
+| project
+    TimeGenerated,
+    UserId,
+    Operation,
+    ResultStatus,
+    ClientIP,
+    UserAgent,
+    ForwardingAddressPresent,
+    DeletionRulePresent,
+    Parameters_str
+| order by TimeGenerated desc
