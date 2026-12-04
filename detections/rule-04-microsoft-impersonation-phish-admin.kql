@@ -1,0 +1,112 @@
+// =====================================================================
+// Rule: Microsoft-impersonation phishing targeting admin accounts
+// =====================================================================
+// Author: Astha Patel
+// Repo: https://github.com/astha2310/entra-connect-health-detection
+//
+// Context:
+// Microsoft's post-breach guidance (Nov 2026 Entra Connect Health
+// disclosure) specifically advised organizations to "alert their
+// security teams to potential targeted phishing and social-
+// engineering attacks that could target the exposed administrator
+// email addresses and tenant information."
+//
+// This rule hunts the most common post-breach phishing pattern:
+// emails that impersonate Microsoft (by subject keywords, display
+// name, or sender branding) but originate from non-Microsoft
+// domains, delivered to known privileged admin accounts.
+//
+// What this rule detects:
+// Emails delivered (not blocked) to privileged admin accounts that
+// mention Microsoft brand keywords in subject or display name but
+// are sent from a domain outside the Microsoft-owned allowlist.
+//
+// MITRE ATT&CK:
+// T1566.002 Phishing: Spearphishing Link
+//
+// Data source:
+// EmailEvents (Microsoft Defender for Office 365)
+// Note: requires Defender for Office 365 Plan 2 or Microsoft 365 E5
+// Security. Without it, this table is empty and this rule returns
+// nothing.
+//
+// Tuning guidance:
+// 1. Replace AdminAccounts with your real admin UPNs.
+// 2. Extend LegitimateMicrosoftDomains with any additional
+//    Microsoft-owned domains your tenant interacts with.
+// 3. Add your own org's trusted vendor domains to an allowlist if
+//    they send Microsoft-related notifications on your behalf
+//    (e.g., Mimecast, Proofpoint rewrites).
+//
+// Expected false positives:
+// - Internal IT newsletters mentioning Microsoft products from a
+//   corporate-owned non-Microsoft domain.
+// - Third-party SSO providers whose notifications reference
+//   Microsoft services.
+// - Legitimate security vendor alerts naming Microsoft products.
+// Mitigation: build a per-tenant allowlist of trusted sender
+// domains and exclude them.
+// =====================================================================
+
+let AdminAccounts = dynamic([
+    "admin@yourcompany.com",
+    "security.admin@yourcompany.com",
+    "global.admin@yourcompany.com"
+]);
+
+let MicrosoftLookalikeKeywords = dynamic([
+    "microsoft",
+    "entra",
+    "azure",
+    "office 365",
+    "o365",
+    "m365",
+    "outlook",
+    "sharepoint",
+    "teams",
+    "service health",
+    "security alert",
+    "unusual sign-in",
+    "verify your account",
+    "password expir",
+    "mfa",
+    "account locked",
+    "tenant",
+    "connect health"
+]);
+
+let LegitimateMicrosoftDomains = dynamic([
+    "microsoft.com",
+    "microsoftonline.com",
+    "office.com",
+    "office365.com",
+    "live.com",
+    "outlook.com",
+    "azure.com",
+    "windowsazure.com",
+    "windows.net",
+    "msft.net"
+]);
+
+EmailEvents
+| where Timestamp > ago(1d)
+| where RecipientEmailAddress in (AdminAccounts)
+| where DeliveryAction != "Blocked"
+| extend SenderDomain = tolower(tostring(split(SenderFromAddress, "@")[1]))
+| extend SubjectLower = tolower(Subject)
+| extend DisplayNameLower = tolower(SenderDisplayName)
+| where (SubjectLower has_any (MicrosoftLookalikeKeywords))
+     or (DisplayNameLower has_any (MicrosoftLookalikeKeywords))
+| where SenderDomain !in (LegitimateMicrosoftDomains)
+| project
+    Timestamp,
+    RecipientEmailAddress,
+    SenderDisplayName,
+    SenderFromAddress,
+    SenderDomain,
+    Subject,
+    DeliveryAction,
+    DeliveryLocation,
+    ThreatTypes,
+    NetworkMessageId
+| order by Timestamp desc
