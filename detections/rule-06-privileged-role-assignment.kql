@@ -1,0 +1,90 @@
+// =====================================================================
+// Rule: Privileged role assignment
+// =====================================================================
+// Author: Astha Patel
+// Repo: https://github.com/astha2310/entra-connect-health-detection
+//
+// Context:
+// Following the Nov 2026 Microsoft Entra Connect Health breach,
+// admin email addresses were exposed. If an attacker successfully
+// compromises an admin account, a textbook persistence move is to
+// assign a privileged directory role to a secondary account they
+// already control. That way, resetting the original compromised
+// account does not evict the attacker.
+//
+// What this rule detects:
+// Any assignment of a high-impact Microsoft Entra directory role
+// to any account in the last 24 hours, with the full context:
+// who did it, from what IP, to whom, and which role.
+//
+// MITRE ATT&CK:
+// T1078.004 Valid Accounts: Cloud Accounts
+// T1098.003 Account Manipulation: Additional Cloud Roles
+//
+// Data source:
+// AuditLogs (Microsoft Entra ID directory audit)
+//
+// Tuning guidance:
+// 1. Replace the PrivilegedRoles list if your organization treats
+//    additional roles as high-impact (e.g. Teams Administrator).
+// 2. If role assignments are routinely automated through a PIM
+//    workflow or an IGA (Identity Governance) tool, exclude that
+//    service principal's ActorUPN.
+//
+// Expected false positives:
+// - Legitimate approved role changes through a PIM activation flow.
+// - Scheduled role rotations performed by an identity-governance
+//   platform.
+// Mitigation: cross-reference with change-management tickets before
+// escalating. Alert in all cases; close with annotation when
+// verified as planned.
+// =====================================================================
+
+let PrivilegedRoles = dynamic([
+    "Global Administrator",
+    "Privileged Role Administrator",
+    "Privileged Authentication Administrator",
+    "User Administrator",
+    "Application Administrator",
+    "Cloud Application Administrator",
+    "Security Administrator",
+    "Conditional Access Administrator",
+    "Exchange Administrator",
+    "SharePoint Administrator",
+    "Hybrid Identity Administrator",
+    "Directory Writers",
+    "Helpdesk Administrator"
+]);
+
+AuditLogs
+| where TimeGenerated > ago(1d)
+| where Category == "RoleManagement"
+| where OperationName in (
+    "Add member to role",
+    "Add eligible member (permanent)",
+    "Add eligible member (eligible)"
+)
+| mv-expand TargetResources
+| extend TargetUserPrincipalName = tostring(TargetResources.userPrincipalName)
+| mv-expand ModifiedProperties = TargetResources.modifiedProperties
+| extend PropertyName = tostring(ModifiedProperties.displayName)
+| extend NewValue = tostring(ModifiedProperties.newValue)
+| where PropertyName == "Role.DisplayName"
+| extend RoleName = replace_string(replace_string(NewValue, '"', ''), '[', '')
+| extend RoleName = replace_string(RoleName, ']', '')
+| where RoleName has_any (PrivilegedRoles)
+| extend ActorUPN = tostring(InitiatedBy.user.userPrincipalName)
+| extend ActorIPAddress = tostring(InitiatedBy.user.ipAddress)
+| extend ActorAppName = tostring(InitiatedBy.app.displayName)
+| project
+    TimeGenerated,
+    ActorUPN,
+    ActorAppName,
+    ActorIPAddress,
+    OperationName,
+    RoleName,
+    TargetUserPrincipalName,
+    Result,
+    ResultReason,
+    CorrelationId
+| order by TimeGenerated desc
