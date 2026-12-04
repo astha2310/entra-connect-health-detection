@@ -1,0 +1,90 @@
+// =====================================================================
+// Rule: Impossible travel for admin accounts
+// =====================================================================
+// Author: Astha Patel
+// Repo: https://github.com/astha2310/entra-connect-health-detection
+//
+// Context:
+// Following the Nov 2026 Microsoft Entra Connect Health breach,
+// admin email addresses were exposed to attackers. One of the
+// clearest signals of a compromised admin session is two successful
+// sign-ins from physically incompatible locations within a short
+// time window.
+//
+// What this rule detects:
+// Two successful sign-ins for the same admin account from two
+// different countries within a 60-minute window.
+//
+// MITRE ATT&CK:
+// T1078.004 Valid Accounts: Cloud Accounts
+//
+// Data source:
+// SigninLogs (Microsoft Entra ID)
+//
+// Tuning guidance:
+// 1. Replace the AdminAccounts list with your real admin UPNs.
+// 2. Adjust TimeWindow if your admins use VPNs that cause rapid IP
+//    geolocation changes. 60m is a reasonable starting point.
+// 3. Consider an allowlist of (country1, country2) pairs for admins
+//    who regularly cross borders.
+//
+// Expected false positives:
+// - Corporate VPN exit points in a different country than the user
+//   is physically in.
+// - Mobile carrier IPs that geolocate inconsistently.
+// - An admin on a connecting flight signing in from the departure
+//   country then the arrival country.
+// Mitigation: cross-reference with Conditional Access compliance
+// state and device trust before escalating.
+// =====================================================================
+
+let AdminAccounts = dynamic([
+    "admin@yourcompany.com",
+    "security.admin@yourcompany.com",
+    "global.admin@yourcompany.com"
+]);
+
+let TimeWindow = 60m;
+
+let AdminSignins =
+    SigninLogs
+    | where TimeGenerated > ago(1d)
+    | where UserPrincipalName in (AdminAccounts)
+    | where ResultType == 0
+    | extend Country = tostring(LocationDetails.countryOrRegion)
+    | where isnotempty(Country)
+    | project
+        TimeGenerated,
+        UserPrincipalName,
+        Country,
+        City = tostring(LocationDetails.city),
+        IPAddress,
+        AppDisplayName;
+
+AdminSignins
+| join kind=inner (
+    AdminSignins
+    | project-rename
+        TimeGenerated2 = TimeGenerated,
+        Country2 = Country,
+        City2 = City,
+        IPAddress2 = IPAddress,
+        AppDisplayName2 = AppDisplayName
+) on UserPrincipalName
+| where Country != Country2
+| where TimeGenerated < TimeGenerated2
+| where (TimeGenerated2 - TimeGenerated) <= TimeWindow
+| project
+    UserPrincipalName,
+    FirstSignin = TimeGenerated,
+    FirstCountry = Country,
+    FirstCity = City,
+    FirstIP = IPAddress,
+    FirstApp = AppDisplayName,
+    SecondSignin = TimeGenerated2,
+    SecondCountry = Country2,
+    SecondCity = City2,
+    SecondIP = IPAddress2,
+    SecondApp = AppDisplayName2,
+    TimeBetween = TimeGenerated2 - TimeGenerated
+| order by SecondSignin desc
